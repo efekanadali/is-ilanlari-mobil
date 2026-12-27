@@ -1,15 +1,15 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import mockSafeAreaContext from 'react-native-safe-area-context/jest/mock';
 
 import App from '../../../App';
 import { ApiError, fetchCities, fetchJobs } from '../../api/client';
 import type { JobSummary } from '../../types/job';
 
-jest.mock('react-native-safe-area-context', () => mockSafeAreaContext);
 jest.mock('../../api/client', () => ({
   ...jest.requireActual<typeof import('../../api/client')>('../../api/client'),
   fetchCities: jest.fn(),
   fetchJobs: jest.fn(),
+  fetchJobDetail: () => new Promise(() => undefined),
 }));
 
 const fetchJobsMock = jest.mocked(fetchJobs);
@@ -29,7 +29,8 @@ function respondWith(items: JobSummary[], totalCount = items.length) {
   fetchJobsMock.mockResolvedValue({ items, page: 1, pageSize: 20, totalCount, hasNext: false });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   fetchJobsMock.mockReset();
   fetchCitiesMock.mockReset();
   fetchCitiesMock.mockResolvedValue(['Ankara', 'İzmir']);
@@ -43,7 +44,7 @@ it('ilanları gösterir, maaşı olmayan kartta rozeti gizler ve detaya geçer',
   expect(screen.getAllByText('40.000 - 60.000 TL')).toHaveLength(1);
 
   await fireEvent.press(screen.getByText('Veri Bilimci'));
-  expect(await screen.findByText('İlanın ayrıntıları burada yer alacak.')).toBeTruthy();
+  expect(await screen.findByText('İlan Detayı')).toBeTruthy();
 });
 
 it('kalp düğmesi detaya geçmeden favori durumunu değiştirir', async () => {
@@ -51,7 +52,7 @@ it('kalp düğmesi detaya geçmeden favori durumunu değiştirir', async () => {
   await render(<App />);
   await fireEvent.press(await screen.findByLabelText('Veri Bilimci: favorilere ekle'));
   expect(screen.getByLabelText('Veri Bilimci: favorilerden çıkar')).toBeTruthy();
-  expect(screen.queryByText('İlanın ayrıntıları burada yer alacak.')).toBeNull();
+  expect(screen.queryByText('İlan Detayı')).toBeNull();
 });
 
 it.each([

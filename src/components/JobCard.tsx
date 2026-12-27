@@ -10,16 +10,24 @@ import { Pill } from './Pill';
 interface JobCardProps {
   job: JobSummary;
   isFavorite: boolean;
+  /** Yayından kaldırılan favoriler rozetle ve soluk gösterilir. */
+  isClosed?: boolean;
   /** Kart yeniden çizilmesin diye sabit referanslı callback'ler beklenir. */
   onPress: (job: JobSummary) => void;
   onToggleFavorite: (job: JobSummary) => void;
 }
 
-function JobCardComponent({ job, isFavorite, onPress, onToggleFavorite }: JobCardProps) {
+function JobCardComponent({
+  job,
+  isFavorite,
+  isClosed = false,
+  onPress,
+  onToggleFavorite,
+}: JobCardProps) {
   const salary = formatSalaryRange(job.salaryRange);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, isClosed && styles.cardClosed]}>
       <Pressable
         accessibilityRole="button"
         accessibilityHint="İlan detayını açar"
@@ -27,7 +35,12 @@ function JobCardComponent({ job, isFavorite, onPress, onToggleFavorite }: JobCar
         style={({ pressed }) => [styles.content, pressed && styles.contentPressed]}
       >
         <View style={styles.heading}>
-          <Text style={styles.title} numberOfLines={2}>
+          {isClosed ? (
+            <View style={styles.closedBadge}>
+              <Pill label="Yayından Kaldırıldı" tone="danger" />
+            </View>
+          ) : null}
+          <Text style={[styles.title, isClosed && styles.titleClosed]} numberOfLines={2}>
             {job.title}
           </Text>
           <Text style={styles.company} numberOfLines={1}>
@@ -35,9 +48,9 @@ function JobCardComponent({ job, isFavorite, onPress, onToggleFavorite }: JobCar
           </Text>
         </View>
         <View style={styles.pills}>
-          <Pill label={job.city} />
-          <Pill label={job.workType} />
-          {salary ? <Pill label={salary} tone="salary" /> : null}
+          <Pill label={job.city} tone={isClosed ? 'outline' : 'neutral'} />
+          <Pill label={job.workType} tone={isClosed ? 'outline' : 'neutral'} />
+          {salary ? <Pill label={salary} tone={isClosed ? 'outline' : 'salary'} /> : null}
         </View>
       </Pressable>
       {/* Ekran okuyucular iç içe düğmelere ulaşamadığı için kalp, kartın kardeşi olarak durur. */}
@@ -62,6 +75,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  cardClosed: {
+    backgroundColor: colors.surfaceMuted,
+  },
   content: {
     gap: 14,
     padding: 16,
@@ -78,6 +94,13 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     fontWeight: '700',
     color: colors.textPrimary,
+  },
+  titleClosed: {
+    color: colors.textSecondary,
+  },
+  closedBadge: {
+    marginBottom: 4,
+    alignItems: 'flex-start',
   },
   company: {
     fontSize: 14,

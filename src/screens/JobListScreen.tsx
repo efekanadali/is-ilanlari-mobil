@@ -7,16 +7,16 @@ import {
   Platform,
   RefreshControl,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CityFilter } from '../components/CityFilter';
 import { InlineNotice } from '../components/InlineNotice';
 import { JobCard } from '../components/JobCard';
+import { ScreenHeader } from '../components/ScreenHeader';
 import { SearchInput } from '../components/SearchInput';
 import { StatusMessage } from '../components/StatusMessage';
+import { useFavorites } from '../context/FavoritesContext';
 import { useCities } from '../hooks/useCities';
 import { useJobs } from '../hooks/useJobs';
 import type { JobsStackParamList } from '../navigation/types';
@@ -30,12 +30,10 @@ type JobListScreenProps = NativeStackScreenProps<JobsStackParamList, 'JobList'>;
 const keyExtractor = (job: JobSummary) => String(job.id);
 
 export function JobListScreen({ navigation }: JobListScreenProps) {
-  const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<JobSummary>>(null);
   const [search, setSearch] = useState('');
   const [city, setCity] = useState<string | null>(null);
-  // Faz 3'te kalıcı favori context'i ile değişecek; şimdilik yalnızca bellekte tutulur.
-  const [favoriteIds, setFavoriteIds] = useState<ReadonlySet<number>>(new Set());
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const { cities, hasError: hasCitiesError, retry: retryCities } = useCities();
   const jobs = useJobs({ search, city });
@@ -50,14 +48,6 @@ export function JobListScreen({ navigation }: JobListScreenProps) {
     [navigation],
   );
 
-  const toggleFavorite = useCallback((job: JobSummary) => {
-    setFavoriteIds((current) => {
-      const next = new Set(current);
-      if (!next.delete(job.id)) next.add(job.id);
-      return next;
-    });
-  }, []);
-
   const clearFilters = useCallback(() => {
     setSearch('');
     setCity(null);
@@ -67,12 +57,12 @@ export function JobListScreen({ navigation }: JobListScreenProps) {
     ({ item }: ListRenderItemInfo<JobSummary>) => (
       <JobCard
         job={item}
-        isFavorite={favoriteIds.has(item.id)}
+        isFavorite={isFavorite(item.id)}
         onPress={openJob}
         onToggleFavorite={toggleFavorite}
       />
     ),
-    [favoriteIds, openJob, toggleFavorite],
+    [isFavorite, openJob, toggleFavorite],
   );
 
   const renderEmpty = () => {
@@ -138,15 +128,10 @@ export function JobListScreen({ navigation }: JobListScreenProps) {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <View style={styles.titleRow}>
-          <Text style={styles.title} accessibilityRole="header">
-            İş İlanları
-          </Text>
-          {jobs.totalCount !== null ? (
-            <Text style={styles.count}>{formatNumber(jobs.totalCount)} ilan</Text>
-          ) : null}
-        </View>
+      <ScreenHeader
+        title="İş İlanları"
+        count={jobs.totalCount !== null ? `${formatNumber(jobs.totalCount)} ilan` : undefined}
+      >
         <View style={styles.search}>
           <SearchInput value={search} onChangeText={setSearch} />
         </View>
@@ -157,7 +142,7 @@ export function JobListScreen({ navigation }: JobListScreenProps) {
           hasError={hasCitiesError}
           onRetry={retryCities}
         />
-      </View>
+      </ScreenHeader>
 
       {jobs.refreshError ? (
         <View style={styles.banner}>
@@ -207,29 +192,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  header: {
-    gap: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  count: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textMuted,
   },
   search: {
     paddingHorizontal: 16,

@@ -1,20 +1,26 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../theme/colors';
 
 interface InlineNoticeProps {
   message: string;
-  action: { label: string; onPress: () => void };
+  icon?: ComponentProps<typeof Ionicons>['name'];
+  action?: { label: string; onPress: () => void };
 }
 
 /** Yüklü listeyi kapatmadan gösterilen kompakt uyarı satırı. */
-export function InlineNotice({ message, action }: InlineNoticeProps) {
+export function InlineNotice({ message, icon, action }: InlineNoticeProps) {
   return (
     <View style={styles.container} accessibilityLiveRegion="polite">
+      {icon ? <Ionicons name={icon} size={20} color={colors.warningText} /> : null}
       <Text style={styles.message}>{message}</Text>
-      <Pressable accessibilityRole="button" onPress={action.onPress} style={styles.action}>
-        <Text style={styles.actionLabel}>{action.label}</Text>
-      </Pressable>
+      {action ? (
+        <Pressable accessibilityRole="button" onPress={action.onPress} style={styles.action}>
+          <Text style={styles.actionLabel}>{action.label}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -23,7 +29,8 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 14,
+    gap: 10,
+    paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.warningBorder,
@@ -38,7 +45,6 @@ const styles = StyleSheet.create({
   },
   action: {
     minHeight: 44,
-    paddingHorizontal: 14,
     justifyContent: 'center',
   },
   actionLabel: {

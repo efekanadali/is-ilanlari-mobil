@@ -40,7 +40,7 @@ const jobDetailOptions: NativeStackNavigationOptions = { title: 'İlan Detayı' 
 function JobsStackNavigator() {
   return (
     <JobsStack.Navigator screenOptions={stackScreenOptions}>
-      <JobsStack.Screen name="JobList" component={JobListScreen} options={{ title: 'İlanlar' }} />
+      <JobsStack.Screen name="JobList" component={JobListScreen} options={{ headerShown: false }} />
       <JobsStack.Screen name="JobDetail" component={JobDetailScreen} options={jobDetailOptions} />
     </JobsStack.Navigator>
   );

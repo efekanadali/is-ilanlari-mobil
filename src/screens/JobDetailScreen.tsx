@@ -11,7 +11,7 @@ interface JobDetailScreenProps {
 export function JobDetailScreen({ route }: JobDetailScreenProps) {
   return (
     <ScreenPlaceholder
-      title={`İlan no: ${route.params.jobId}`}
+      title={route.params.initialSummary?.title ?? `İlan no: ${route.params.jobId}`}
       description="İlanın ayrıntıları burada yer alacak."
     />
   );

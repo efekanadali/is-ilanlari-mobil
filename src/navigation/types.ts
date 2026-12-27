@@ -1,6 +1,12 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
-export type JobDetailParams = { jobId: number };
+import type { JobSummary } from '../types/job';
+
+export type JobDetailParams = {
+  jobId: number;
+  /** Detay yüklenirken gösterilecek, listeden bilinen özet. */
+  initialSummary?: JobSummary;
+};
 
 export type JobsStackParamList = {
   JobList: undefined;

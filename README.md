@@ -12,7 +12,7 @@ Kararlarımın gerekçeleri: [KARARLAR.md](KARARLAR.md)
 
 ## Ekran Kaydı
 
-https://github.com/user-attachments/assets/699c4a07-4ae1-44d1-8b06-8165e9fa8987
+https://github.com/user-attachments/assets/517f3aba-e704-4b89-aed1-43fe87d2e4e4
 
 ## Test Edilen Platform
 
